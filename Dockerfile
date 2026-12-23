@@ -10,7 +10,7 @@ USER pwuser
 ENTRYPOINT ["observatorio"]
 CMD ["ejecutar", "--modo", "diario"]
 
-FROM python:3.12-slim AS panel
+FROM python:3.13-slim AS panel
 WORKDIR /app
 COPY requirements.lock pyproject.toml README.md ./
 RUN pip install --no-cache-dir -r requirements.lock
