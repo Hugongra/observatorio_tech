@@ -1,5 +1,5 @@
 # Dos imágenes: `job` lleva Chromium; `panel` no lo necesita y arranca antes.
-FROM mcr.microsoft.com/playwright/python:v1.63.0-noble AS job
+FROM mcr.microsoft.com/playwright/python:v1.66.1-noble AS job
 WORKDIR /app
 COPY requirements.lock pyproject.toml README.md ./
 RUN pip install --no-cache-dir --break-system-packages -r requirements.lock
