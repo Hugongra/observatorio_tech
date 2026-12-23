@@ -2,7 +2,33 @@
 
 Vigila Internet con la arquitectura de una aplicación como contexto y avisa cuando una novedad **deja obsoleto** un componente u **obliga a cambiarlo**. Sigue el patrón del Agente de Eventos y lo aplica a tecnologías.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hallazgos-oscuro.png">
+  <img src="docs/img/hallazgos.png" alt="Panel con cinco hallazgos ordenados por gravedad y una línea de tiempo con sus plazos">
+</picture>
+
+<sub>Capturas con los datos ficticios de la demostración.</sub>
+
 Cada aviso dice qué ha pasado, a qué componente afecta, qué hacer, para cuándo y con qué cita literal de qué fuente.
+
+## Cómo funciona
+
+```mermaid
+flowchart TD
+  doc["Documentación de la aplicación"] --> inv["Inventario de componentes"]
+  inv --> ok{"¿Lo aprueba<br>una persona?"}
+  ok -->|No| inv
+  ok -->|Sí| est["Datos estructurados<br>fin de soporte y vulnerabilidades"]
+  ok -->|Sí| web["Novedades en la web<br>búsqueda, GitHub, feeds y páginas"]
+  web --> cri["Criba<br>Jev"]
+  cri --> lee["Lectura en vivo y citas literales<br>Playwright"]
+  lee --> jui["Probabilidades<br>Jev"]
+  jui --> reg["Veredicto<br>reglas en código"]
+  reg --> ver["Contraste con la web del fabricante"]
+  est --> cat["Comparación con lo ya conocido"]
+  ver --> cat
+  cat --> sal["Panel, informe y correo"]
+```
 
 ## Verlo en dos minutos, sin credenciales
 
@@ -44,13 +70,75 @@ Sin Jev ni Azure OpenAI, el modo `diario` funciona igualmente con endoflife.date
 | **Playwright** | Abre la página en vivo; el buscador puede tener una copia antigua |
 | **Azure OpenAI** | Busca, extrae citas y redacta. No decide |
 
+Por ejemplo, así se valora una retirada anunciada en una web:
+
+```mermaid
+flowchart TD
+  a["Retirada anunciada"] --> b{"¿Trata de este producto?<br>Jev"}
+  b -->|No| x["Se descarta"]
+  b -->|Sí| v{"¿Afecta a la versión en uso?<br>código"}
+  v -->|No| i["Informativo"]
+  v -->|"Sí, o no se sabe"| c{"¿Toca la función que se usa?<br>Jev"}
+  c -->|No| i
+  c -->|Sí| f{"¿Cuándo termina el soporte?<br>código"}
+  f -->|Ya ha terminado| o["Obsoleto"]
+  f -->|"En 180 días o menos, o sin fecha"| n["Cambio necesario"]
+  f -->|"Entre 181 y 540 días"| e["Conviene evaluar"]
+  f -->|Más adelante| i
+```
+
+La ficha de cada hallazgo enseña las citas, las reglas aplicadas y las probabilidades de Jev:
+
+![Ficha de un hallazgo con la explicación, las fuentes y el detalle de la decisión](docs/img/ficha.png)
+
 Veredictos: **obsoleto**, **cambio necesario**, **conviene evaluar** e **informativo**. Solo interrumpen por correo los dos primeros, y solo si están confirmados. Los casos dudosos quedan marcados para que los confirme una persona.
 
 El detalle está en [docs/arquitectura.md](docs/arquitectura.md).
 
-El CI pasa los tests y construye las imágenes en cada cambio. El despliegue está desactivado hasta completar los pasos siguientes.
+## Qué sale a Internet
+
+```mermaid
+flowchart LR
+  subgraph az["Tu Azure"]
+    docs["Documentos, nombres internos<br>y versión en uso"]
+    llm["Azure OpenAI"]
+    pub["Campos públicos aprobados"]
+    g{{"Guardián"}}
+    docs --> llm
+    docs -->|una persona los revisa| pub
+    pub --> g
+  end
+  g -->|nombre público y función genérica| bus["Web Search"]
+  g -->|lo mismo, más texto de webs públicas| jev["Jev"]
+```
+
+Las fuentes estructuradas (OSV, endoflife.date y GitHub) solo reciben el nombre del paquete, producto o repositorio. En el inventario, un recuadro separa lo que sale de lo que no:
+
+![Editor de un componente con el recuadro «Esto sale a Internet»](docs/img/inventario.png)
 
 ## Desplegar en Azure
+
+El CI pasa los tests y construye las imágenes en cada cambio. El despliegue está desactivado hasta completar los pasos siguientes.
+
+```mermaid
+flowchart LR
+  gh["GitHub Actions"] -->|imágenes y Bicep| apps
+  u["Usuarios con Entra ID"] --> swa["Static Web Apps<br>panel"]
+  subgraph apps["Container Apps"]
+    api["API"]
+    job["Jobs diario y completo<br>con Playwright"]
+  end
+  swa --> api
+  api -->|Ejecutar ahora| job
+  api --> dat["Cosmos DB y Storage"]
+  job --> dat
+  api --> ai["Azure OpenAI"]
+  job --> ai
+  kv["Key Vault"] --> job
+  job --> jev["Jev"]
+  job --> web["Webs públicas"]
+  job --> pa["Power Automate"] --> co["Correo"]
+```
 
 1. Una persona con rol **Owner** ejecuta, una vez por entorno: `scripts/preparar.sh lab Hugongra/observatorio_tech`. Crea los recursos permanentes, los permisos y los secretos.
 2. En GitHub, crea el entorno `lab` con las variables que muestra el script. Para `prod`, añade además revisores obligatorios.
