@@ -1,0 +1,118 @@
+# Arquitectura de ejemplo para el piloto: el stack del Agente de Eventos, sin datos de cliente.
+# Cárgala con: observatorio importar config/arquitectura.ejemplo.yaml --aprobar
+# Lo que sale a Internet: nombre_publico, fabricante, categoria, funcion_publica, terminos_busqueda y fuentes.
+id: agente-eventos
+nombre: Agente de inteligencia de eventos
+descripcion: Cinco agentes que buscan eventos y generan un informe semanal
+terminos_confidenciales: []   # Añade aquí el nombre del cliente, proyectos y sistemas internos.
+tecnologias:
+  - id: web-search
+    nombre_interno: Búsqueda web de las Líneas A y B
+    nombre_publico: Web Search in Microsoft Foundry
+    fabricante: Microsoft
+    categoria: búsqueda web
+    funcion: Lanza las consultas de las Líneas A y B y del verificador, y devuelve resultados con su URL
+    funcion_publica: Web search tool used by AI agents to find public pages with citations
+    criticidad: alta
+    terminos_busqueda:
+      - Foundry Agent Service web search tool changes
+      - Microsoft Web IQ Grounding with Bing Search retirement
+    dominios_oficiales: [microsoft.com]
+    paginas: [https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-overview]
+  - id: gpt-5-mini
+    nombre_interno: Modelo de las Líneas A y B, verificador y redactor
+    nombre_publico: gpt-5-mini on Azure OpenAI
+    fabricante: Microsoft y OpenAI
+    categoria: modelo de lenguaje
+    funcion: Busca, verifica participaciones y redacta el informe
+    funcion_publica: Low-cost reasoning model for search, verification and writing with structured outputs
+    criticidad: alta
+    terminos_busqueda: [Azure OpenAI gpt-5-mini retirement date, Azure OpenAI model retirements]
+    dominios_oficiales: [microsoft.com, openai.com]
+  - id: gpt-5-4-mini
+    nombre_interno: Modelo del agente lector
+    nombre_publico: gpt-5.4-mini on Azure OpenAI
+    fabricante: Microsoft y OpenAI
+    categoria: modelo de lenguaje
+    funcion: Maneja el navegador para leer las webs oficiales de los eventos
+    funcion_publica: Model that drives a browser automation tool to read web pages
+    criticidad: alta
+    terminos_busqueda: [Azure OpenAI gpt-5.4-mini retirement date]
+    dominios_oficiales: [microsoft.com, openai.com]
+  - id: browser-automation
+    nombre_interno: Lectura de páginas web
+    nombre_publico: Browser Automation tool in Microsoft Foundry
+    fabricante: Microsoft
+    categoria: automatización de navegador
+    funcion: Abre la web oficial de cada evento y corrige la ficha
+    funcion_publica: Browser tool used by an AI agent to read live web pages
+    criticidad: alta
+    dominios_oficiales: [microsoft.com]
+  - id: playwright-workspaces
+    nombre_publico: Playwright Workspaces
+    fabricante: Microsoft
+    categoria: automatización de navegador
+    funcion: Navegadores aislados en West Europe para Browser Automation
+    funcion_publica: Managed cloud browsers for automation
+    criticidad: media
+    terminos_busqueda: [Azure Playwright Workspaces new regions, Microsoft Playwright Testing retirement]
+    dominios_oficiales: [microsoft.com]
+  - id: agent-framework
+    nombre_interno: Orquestador del flujo
+    nombre_publico: Microsoft Agent Framework
+    fabricante: Microsoft
+    categoria: framework de agentes
+    funcion: Coordina los nueve pasos e invoca a los cinco agentes
+    funcion_publica: Python framework that orchestrates a multi-agent workflow with fan-out and fan-in
+    criticidad: alta
+    dominios_oficiales: [microsoft.com]
+    github: microsoft/agent-framework
+  - id: azure-ai-projects
+    nombre_interno: SDK de Foundry
+    nombre_publico: azure-ai-projects
+    fabricante: Microsoft
+    categoria: SDK de Python
+    version: "2.11"
+    funcion: Crea y versiona los agentes
+    funcion_publica: Python SDK used to create and version agents
+    criticidad: media
+    dominios_oficiales: [microsoft.com]
+    osv: {ecosistema: PyPI, paquete: azure-ai-projects}
+  - id: python
+    nombre_interno: Lenguaje del orquestador
+    nombre_publico: Python
+    fabricante: Python Software Foundation
+    categoria: runtime
+    version: "3.12"
+    funcion: Orquestador, definición de agentes e informe
+    funcion_publica: Language runtime for a backend batch job
+    criticidad: media
+    dominios_oficiales: [python.org]
+    endoflife: python
+  - id: cosmos-db
+    nombre_interno: Catálogo de eventos
+    nombre_publico: Azure Cosmos DB for NoSQL
+    fabricante: Microsoft
+    categoria: base de datos
+    funcion: Catálogo, parámetros, feedback e historial, en modo serverless
+    funcion_publica: Serverless document database for small operational data
+    criticidad: media
+    dominios_oficiales: [microsoft.com]
+  - id: static-web-apps
+    nombre_interno: Panel de gestión
+    nombre_publico: Azure Static Web Apps
+    fabricante: Microsoft
+    categoria: alojamiento web
+    funcion: Aloja el panel y resuelve el acceso con Entra ID
+    funcion_publica: Hosting for a static admin panel with built-in authentication and a linked API
+    criticidad: media
+    dominios_oficiales: [microsoft.com]
+  - id: container-apps-jobs
+    nombre_interno: Ejecución semanal
+    nombre_publico: Azure Container Apps jobs
+    fabricante: Microsoft
+    categoria: ejecución de contenedores
+    funcion: Ejecuta el informe cada semana
+    funcion_publica: Scheduled container jobs
+    criticidad: media
+    dominios_oficiales: [microsoft.com]

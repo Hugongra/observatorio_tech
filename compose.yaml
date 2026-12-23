@@ -1,0 +1,11 @@
+# Uso local: panel en http://localhost:8000. Usa la imagen con navegador para poder ejecutar desde el panel.
+services:
+  panel:
+    build: { context: ., target: job }
+    command: ["panel", "--host", "0.0.0.0"]
+    env_file: [{ path: .env, required: false }]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["datos:/app/datos", "./panel:/app/panel:ro"]
+    ipc: host
+volumes:
+  datos:

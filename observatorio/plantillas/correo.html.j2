@@ -1,0 +1,15 @@
+<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1b2420;max-width:640px">
+{% if avisos %}
+<p>Estos cambios externos obligan a actuar sobre la arquitectura vigilada:</p>
+{% for h in avisos[:10] %}
+<p style="margin:16px 0 0"><strong>{{ h.decision.veredicto.value|etiqueta }}: {{ h.titulo }}</strong><br>
+<span style="color:#5b6761">{{ h.app_nombre }} → {{ h.componente }}{% if h.fecha_efecto %} · {{ h.fecha_efecto|fecha }} ({{ h|plazo }}){% endif %}</span><br>
+{{ h.recomendacion or h.que_ha_pasado }}<br>
+<a href="{{ h.evidencias[0].url|enlace }}">Ver la fuente</a></p>
+{% endfor %}
+{% if avisos|length > 10 %}<p>Hay {{ avisos|length - 10 }} más en el panel.</p>{% endif %}
+{% else %}<p>Esta semana no hay cambios confirmados que obliguen a actuar.</p>{% endif %}
+{% if otros %}<p>Otros hallazgos nuevos o actualizados: {{ otros }}.</p>{% endif %}
+{% if e.errores %}<p style="color:#5b6761">Algunas fuentes no se han podido comprobar. El detalle está en el informe.</p>{% endif %}
+<p><a href="{{ url_panel|enlace }}">Abrir el panel</a></p>
+</div>

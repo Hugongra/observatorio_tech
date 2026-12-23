@@ -1,0 +1,82 @@
+name: Desplegar
+# main -> lab automático. prod -> a mano, con aprobación en el entorno de GitHub.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      entorno:
+        type: choice
+        options: [lab, prod]
+        default: lab
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: desplegar-${{ inputs.entorno || 'lab' }}
+jobs:
+  desplegar:
+    # Hasta ejecutar scripts/preparar.sh y crear esta variable de repositorio, no se despliega nada.
+    if: vars.DESPLIEGUE_ACTIVO == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.entorno || 'lab' }}
+    env:
+      ENTORNO: ${{ inputs.entorno || 'lab' }}
+      GRUPO: ${{ vars.AZURE_RESOURCE_GROUP }}
+      VERSION: ${{ github.sha }}
+      CON_WEBHOOK: ${{ vars.CON_WEBHOOK || 'false' }}
+      CORREO_ALERTAS: ${{ vars.CORREO_ALERTAS }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - name: Pruebas
+        run: |
+          pip install -r requirements.lock && pip install -e ".[dev]"
+          playwright install --with-deps chromium
+          pytest
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Publicar imágenes
+        run: |
+          acr=$(az acr list -g "$GRUPO" --query "[0].name" -o tsv)
+          az acr login -n "$acr"
+          for t in panel job; do
+            docker build --target "$t" -t "$acr.azurecr.io/observatorio-$t:$VERSION" .
+            docker push "$acr.azurecr.io/observatorio-$t:$VERSION"
+          done
+      - name: Desplegar en Azure
+        id: azure
+        run: |
+          az deployment group create -g "$GRUPO" -n apps -f infra/apps.bicep -o none \
+            -p entorno="$ENTORNO" version="$VERSION" conWebhook="$CON_WEBHOOK" correoAlertas="$CORREO_ALERTAS"
+          ver() { az deployment group show -g "$GRUPO" -n apps --query "properties.outputs.$1.value" -o tsv; }
+          token=$(az staticwebapp secrets list -n "$(ver panel)" -g "$GRUPO" --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"
+          { echo "token=$token"; echo "url=$(ver urlPanel)"; echo "api=$(ver urlApi)"; } >> "$GITHUB_OUTPUT"
+      - name: Publicar el panel
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.azure.outputs.token }}
+          action: upload
+          app_location: panel
+          skip_app_build: true
+          skip_api_build: true
+      - name: Comprobar que la API no se puede usar saltándose el inicio de sesión
+        env:
+          API: ${{ steps.azure.outputs.api }}
+          PANEL: ${{ steps.azure.outputs.url }}
+        run: |
+          falso=$(printf '{"userDetails":"x","userRoles":["editor"]}' | base64 -w0)
+          for i in 1 2 3 4 5 6; do
+            codigo=$(curl -s -o /dev/null -w '%{http_code}' -H "x-ms-client-principal: $falso" "$API/api/aplicaciones" || true)
+            echo "Acceso directo: $codigo"
+            case "$codigo" in 401|403|302) echo "Panel: $PANEL" >> "$GITHUB_STEP_SUMMARY"; exit 0;; esac
+            sleep 20
+          done
+          az containerapp ingress disable -n ca-observatorio-panel -g "$GRUPO" -o none
+          echo "::error::Acceso cerrado. La API acepta peticiones que no vienen de Static Web Apps. Revisa el vínculo del backend."
+          exit 1

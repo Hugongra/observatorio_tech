@@ -1,0 +1,33 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.lock && pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: playwright install --with-deps chromium
+      - run: pytest
+      - name: Validar Bicep
+        run: az bicep install && for f in infra/*.bicep; do az bicep build --file "$f" --stdout > /dev/null; done
+  imagenes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target panel -t panel . && docker build --target job -t job .
+      - name: Las imágenes arrancan
+        run: |
+          docker run --rm job demo
+          docker run -d --name panel -p 8000:8000 panel
+          curl --retry 10 --retry-delay 1 --retry-all-errors -fsS http://localhost:8000/api/salud

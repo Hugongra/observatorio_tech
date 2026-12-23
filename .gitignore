@@ -1,0 +1,10 @@
+.env
+datos/
+__pycache__/
+*.egg-info/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+infra/*.json
+config/*.privado.yaml

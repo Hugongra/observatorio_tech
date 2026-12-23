@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatorio tecnológico</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#vista">Ir al contenido</a>
+<header>
+  <div class="marca">Observatorio tecnológico <span id="entorno"></span></div>
+  <nav aria-label="Secciones">
+    <a href="#hallazgos">Hallazgos</a>
+    <a href="#arquitecturas">Arquitecturas</a>
+    <a href="#ejecuciones">Ejecuciones</a>
+    <a href="#parametros">Parámetros</a>
+  </nav>
+  <div id="usuario"></div>
+</header>
+<main id="vista" tabindex="-1"><p class="suave">Cargando…</p></main>
+<dialog id="ficha" aria-labelledby="ficha-titulo"></dialog>
+<div id="mensaje" role="status" aria-live="polite"></div>
+<script src="app.js" type="module"></script>
+</body>
+</html>

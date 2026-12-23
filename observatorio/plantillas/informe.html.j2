@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatorio tecnológico · {{ e.inicio|fecha }}</title>
+<style>
+:root{--f:#f6f7f5;--s:#fff;--t:#1b2420;--m:#5b6761;--l:#d5dbd7;--r:#b3261e;--a:#9a5b00;--e:#1f5fa8;--i:#5b6761;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--f:#121715;--s:#1a211e;--t:#e6ece8;--m:#9daaa3;--l:#313b36;--r:#ff8a80;--a:#f0b04f;--e:#84b8f5;--i:#9daaa3;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}h1{font-size:28px;margin:0 0 4px;line-height:1.2}h2{font-size:19px;margin:40px 0 12px}
+h3{font-size:17px;margin:0;line-height:1.35}p{margin:8px 0 0}.m{color:var(--m)}a{color:var(--e)}
+article{background:var(--s);border:1px solid var(--l);border-radius:6px;padding:16px 18px;margin-top:12px}
+.v{font-weight:650;font-size:14px}.obsoleto{color:var(--r)}.cambio_necesario{color:var(--a)}.conviene_evaluar{color:var(--e)}.informativo{color:var(--i)}
+blockquote{margin:10px 0 0;padding-left:12px;border-left:2px solid var(--l);color:var(--m);font-size:15px;overflow-wrap:anywhere}
+ul{padding-left:20px}li{margin:4px 0}.k{font-size:14px}
+</style></head><body><main>
+<h1>Observatorio tecnológico</h1>
+<p class="m">{{ "Informe completo" if e.modo == "completo" else "Revisión diaria" }} del {{ e.inicio|fecha }}.
+{% if aplicaciones %}Vigila {{ aplicaciones|map(attribute="nombre")|join(", ") }}.{% endif %}</p>
+<p><strong>{{ novedades|length }}</strong> {{ "novedad" if novedades|length == 1 else "novedades" }},
+<strong>{{ cambios|length }}</strong> {{ "hallazgo que ha cambiado" if cambios|length == 1 else "hallazgos que han cambiado" }}
+y <strong>{{ urgentes }}</strong> {{ "abierto que obliga" if urgentes == 1 else "abiertos que obligan" }} a actuar.</p>
+{% macro ficha(h) %}
+<article><div class="v {{ h.decision.veredicto.value }}">{{ h.decision.veredicto.value|etiqueta }}{% if h.decision.revisar %} <span class="m">· pendiente de confirmar por una persona</span>{% endif %}</div>
+<h3>{{ h.titulo }}</h3>
+<p class="m k">{{ h.app_nombre }} → {{ h.componente }}{% if h.version_en_uso %} {{ h.version_en_uso }}{% endif %} · {{ h.decision.tipo.value|etiqueta }}{% if h.fecha_efecto %} · {{ h.fecha_efecto|fecha }} ({{ h|plazo }}){% endif %} · {{ h.confianza|etiqueta }}</p>
+<p>{{ h.que_ha_pasado }}</p>
+{% if h.por_que_afecta %}<p><strong>Por qué afecta.</strong> {{ h.por_que_afecta }}</p>{% endif %}
+{% if h.recomendacion %}<p><strong>Qué hacer.</strong> {{ h.recomendacion }}</p>{% endif %}
+{% for v in h.evidencias[:3] %}
+{% if v.cita %}<blockquote>{{ v.cita }}</blockquote>{% endif %}
+<p class="k"><a href="{{ v.url|enlace }}" rel="noopener noreferrer">{{ v.titulo or v.url }}</a>{% if v.primaria %} <span class="m">(fabricante)</span>{% endif %}</p>
+{% endfor %}
+{% if h.historial %}<p class="m k">Último cambio: {{ h.historial[-1].campo }}{% if h.historial[-1].antes %}, antes «{{ h.historial[-1].antes }}»{% endif %}, ahora «{{ h.historial[-1].despues }}».</p>{% endif %}
+</article>{% endmacro %}
+<h2>Novedades</h2>
+{% for h in novedades %}{{ ficha(h) }}{% else %}<p class="m">No hay novedades desde la última ejecución.</p>{% endfor %}
+{% if cambios %}<h2>Han cambiado</h2>{% for h in cambios %}{{ ficha(h) }}{% endfor %}{% endif %}
+{% if resto %}<h2>Siguen abiertos</h2><ul>{% for h in resto %}<li><span class="v {{ h.decision.veredicto.value }}">{{ h.decision.veredicto.value|etiqueta }}</span> {{ h.titulo }} <span class="m">({{ h.componente }}{% if h.fecha_efecto %}, {{ h|plazo }}{% endif %})</span></li>{% endfor %}</ul>{% endif %}
+{% if e.errores or e.avisos %}<h2>Lo que no se ha podido comprobar</h2><ul>{% for x in e.errores + e.avisos %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+<h2>Método</h2>
+<p class="m">{{ e.metricas.busquedas }} búsquedas, {{ e.metricas.paginas_leidas }} páginas leídas y {{ e.metricas.descartados }} candidatos descartados. Coste estimado: {{ "%.2f"|format(e.metricas.coste_estimado) }} $. Las citas se copian literalmente de la página; las versiones y los plazos se comparan en código.</p>
+<p><a href="{{ url_panel|enlace }}">Abrir el panel</a></p>
+</main></body></html>

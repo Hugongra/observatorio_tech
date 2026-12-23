@@ -1,0 +1,71 @@
+# Casos etiquetados para `observatorio evaluar`. Productos ficticios.
+# Son un punto de partida: añade casos parecidos a los errores que marque el equipo, redactados por vosotros.
+# No pegues resultados del buscador: las condiciones de Web IQ no permiten usarlos para evaluar modelos.
+- id: retirada-inminente
+  producto: Lumbre Search
+  uso: Hybrid keyword and vector search over product documents
+  dias_hasta_efecto: 60
+  esperado: cambio_necesario
+  texto: |
+    Lumbre Search index format v4 is being retired. After the retirement date, queries against v4 indexes will fail.
+    All customers must rebuild their indexes in format v5 before that date.
+- id: soporte-terminado
+  producto: Taray Runtime
+  uso: Runtime for backend services
+  dias_hasta_efecto: -30
+  esperado: obsoleto
+  texto: |
+    Taray Runtime 18 has reached end of life. It no longer receives any updates, including security fixes.
+    Users should upgrade to Taray Runtime 20.
+- id: retirada-lejana
+  producto: Taray Runtime
+  uso: Runtime for backend services
+  dias_hasta_efecto: 400
+  esperado: conviene_evaluar
+  texto: |
+    We are announcing the end of support for Taray Runtime 20. Support ends next year. After that date there will be no
+    further releases or security patches for version 20.
+- id: vulnerabilidad-en-uso
+  producto: hoja-pdf
+  uso: Library to generate PDF documents
+  afecta_version: true
+  esperado: cambio_necesario
+  texto: |
+    Security advisory: hoja-pdf allows remote code execution when rendering untrusted fonts. All users must upgrade to
+    2.3.4 immediately. There is no workaround.
+- id: vulnerabilidad-otra-version
+  producto: hoja-pdf
+  uso: Library to generate PDF documents
+  afecta_version: false
+  esperado: informativo
+  texto: |
+    Security advisory: hoja-pdf 1.x allows denial of service with nested tables. Users of 1.x must upgrade to 1.9.8.
+    Version 2.x is not affected.
+- id: cambio-incompatible
+  producto: Correo MQ
+  uso: Message queue with retries between services
+  esperado: cambio_necesario
+  texto: |
+    Breaking change in Correo MQ: the retry policy API has been removed. Applications that configure retries must migrate
+    to the new delivery policy API. Existing retry configurations are ignored and messages will not be retried.
+- id: alternativa-disponible
+  producto: Vega Mini
+  uso: Language model that summarises legal clauses
+  esperado: conviene_evaluar
+  texto: |
+    Orion Nano is a new language model for legal summarisation. It costs 60 percent less than Vega Mini on contract
+    summaries with similar quality. Orion Nano is generally available today through a public API.
+- id: curso
+  producto: Vega Mini
+  uso: Language model that summarises legal clauses
+  esperado: descartar
+  texto: |
+    Learn Vega Mini from scratch. In this ten hour online course you will write your first prompts, build a small chatbot
+    and get a certificate. Enrol now and get lifetime access to all lessons.
+- id: nombre-parecido
+  producto: Lumbre Search
+  uso: Hybrid keyword and vector search over product documents
+  esperado: descartar
+  texto: |
+    Lumbre Fires announces a new range of wood stoves. The Lumbre Hearth model heats up to 120 square metres and will be
+    available in stores this winter. The previous range has been discontinued.

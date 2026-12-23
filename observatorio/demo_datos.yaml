@@ -1,0 +1,182 @@
+# Todo es ficticio: productos, versiones, webs y vulnerabilidades. {hoy+N} se sustituye por una fecha real.
+aplicacion:
+  id: portal-demo
+  nombre: Portal de contratación (demo)
+  descripcion: Arquitectura inventada para probar el Observatorio
+  terminos_confidenciales: [Proyecto Alcaraván]
+  tecnologias:
+    - id: buscador
+      nombre_interno: Buscador del portal
+      nombre_publico: Lumbre Search
+      fabricante: Lumbre
+      categoria: buscador
+      version: "4.2"
+      funcion: Busca productos y contratos con texto y vectores para los gestores de oficina
+      funcion_publica: Hybrid keyword and vector search over product documents
+      criticidad: alta
+      dominios_oficiales: [lumbre.example]
+    - id: runtime
+      nombre_interno: Servicios de backend
+      nombre_publico: Taray Runtime
+      fabricante: Fundación Taray
+      categoria: runtime
+      version: "18"
+      funcion: Ejecuta los servicios de contratación
+      funcion_publica: Runtime for backend services
+      criticidad: alta
+      endoflife: taray
+    - id: plantillas
+      nombre_interno: Generador de contratos
+      nombre_publico: hoja-pdf
+      categoria: librería
+      version: "2.3.1"
+      funcion: Genera los contratos en PDF
+      funcion_publica: Library to generate PDF documents
+      criticidad: media
+      osv: {ecosistema: npm, paquete: hoja-pdf}
+    - id: cola
+      nombre_interno: Cola de firmas
+      nombre_publico: Correo MQ
+      fabricante: Esparto
+      categoria: mensajería
+      version: "3.1"
+      funcion: Encola las solicitudes de firma y sus reintentos
+      funcion_publica: Message queue with retries between services
+      criticidad: media
+      dominios_oficiales: [esparto.example]
+    - id: modelo
+      nombre_interno: Asistente de cláusulas
+      nombre_publico: Vega Mini
+      fabricante: Vega Labs
+      categoria: modelo de lenguaje
+      funcion: Resume cláusulas para el gestor antes de la firma
+      funcion_publica: Language model that summarises legal clauses
+      criticidad: baja
+      dominios_oficiales: [vega.example]
+endoflife:
+  taray:
+    - {name: "20", isEol: false, eolFrom: "{hoy+840}", isMaintained: true}
+    - {name: "18", isEol: true, eolFrom: "{hoy-21}", isMaintained: false}
+osv:
+  - id: DEMO-0001
+    aliases: [CVE-0000-0001]
+    summary: Remote code execution when rendering untrusted fonts (demo)
+    database_specific: {severity: CRITICAL}
+    affected:
+      - package: {name: hoja-pdf, ecosystem: npm}
+        ranges: [{type: SEMVER, events: [{introduced: "2.0.0"}, {fixed: "2.3.4"}]}]
+  - id: DEMO-0002
+    aliases: [CVE-0000-0002]
+    summary: Denial of service with deeply nested tables (demo)
+    database_specific: {severity: MODERATE}
+    affected:
+      - package: {name: hoja-pdf, ecosystem: npm}
+        ranges: [{type: SEMVER, events: [{introduced: "0"}, {fixed: "2.3.3"}]}]
+redacciones:
+  Taray Runtime:
+    por_que_afecta: Los servicios de contratación se ejecutan sobre una versión que ya no recibe correcciones, tampoco de seguridad.
+    recomendacion: Pasar los servicios a la versión 20, empezando por el entorno de pruebas, y fijar la versión en las imágenes.
+  hoja-pdf:
+    por_que_afecta: El generador de contratos procesa ficheros que suben los clientes, y uno de los fallos permite ejecutar código al abrirlos.
+    recomendacion: Actualizar hoja-pdf a la 2.3.4, que corrige los dos avisos, y volver a generar un contrato de prueba.
+paginas:
+  - url: https://noticias.example/lumbre-retira-indices-v4
+    producto: Lumbre Search
+    titulo: Lumbre to retire Search 4 indexes
+    resumen: Lumbre retires the version 4 index format
+    fecha: "{hoy-6}"
+    texto: |
+      Lumbre has confirmed that Lumbre Search 4 indexes will be retired. The company told customers that the version 4
+      index format stops working on {hoy+96} and that every index must be rebuilt in the version 5 format before then.
+      Queries against version 4 indexes will return an error after that date, according to the notice sent to customers.
+    extraccion:
+      titulo: Lumbre Search retira los índices de la versión 4
+      que_ha_pasado: Lumbre deja de admitir el formato de índice de la versión 4. Hay que reconstruir los índices en el formato 5 antes de la fecha límite; después, las consultas devolverán error.
+      citas:
+        - {afirmacion: Version 4 indexes must be rebuilt, cita: every index must be rebuilt in the version 5 format before then}
+      versiones_afectadas: null
+      version_nueva: "5"
+      fecha_publicacion: "{hoy-6}"
+      fecha_efecto: "{hoy+96}"
+      cita_fecha_efecto: index format stops working on {hoy+96}
+    redaccion:
+      por_que_afecta: El buscador del portal usa índices de la versión 4. Si no se reconstruyen, los gestores se quedan sin búsqueda de productos y contratos.
+      recomendacion: Crear los índices en formato 5 en paralelo, comparar resultados con las consultas reales y cambiar el alias antes de la fecha límite.
+    jev: {tipo: fin_de_soporte, impacto: 2.1}
+  - url: https://docs.lumbre.example/retirements/index-v4
+    producto: Lumbre Search
+    oficial_de: Lumbre Search
+    titulo: Index format v4 retirement notice
+    resumen: Official notice
+    fecha: "{hoy-9}"
+    texto: |
+      Index format v4 retirement notice. Lumbre Search index format v4 is retired on {hoy+96}. Rebuild your indexes in
+      format v5 before this date. After the retirement date, queries against v4 indexes fail with error 410. Format v5 is
+      generally available and supports the same query syntax, so applications do not need code changes.
+    extraccion:
+      titulo: Aviso oficial de retirada del formato 4
+      que_ha_pasado: Lumbre retira el formato de índice 4 y pide reconstruir los índices en el formato 5.
+      citas:
+        - {afirmacion: Index format v4 is retired, cita: "Lumbre Search index format v4 is retired on {hoy+96}. Rebuild your indexes in format v5 before this date."}
+      versiones_afectadas: null
+      version_nueva: "5"
+      fecha_publicacion: "{hoy-9}"
+      fecha_efecto: "{hoy+96}"
+      cita_fecha_efecto: index format v4 is retired on {hoy+96}
+    redaccion: {por_que_afecta: "", recomendacion: ""}
+    jev: {tipo: fin_de_soporte}
+  - url: https://blog.esparto.example/correo-mq-terms
+    producto: Correo MQ
+    titulo: Updated terms for Correo MQ
+    resumen: New licence terms from version 4
+    fecha: "{hoy-15}"
+    texto: |
+      We are updating the terms for Correo MQ. Starting with version 4, Correo MQ is distributed under the Esparto
+      Business Licence instead of the MIT licence. Version 3 keeps its current licence and will receive security fixes.
+      Companies that want to upgrade to version 4 for production use will need a commercial subscription.
+    extraccion:
+      titulo: Correo MQ cambia de licencia a partir de la versión 4
+      que_ha_pasado: Desde la versión 4, Correo MQ deja la licencia MIT y exige una suscripción comercial en producción. La versión 3 mantiene su licencia y recibirá correcciones de seguridad.
+      citas:
+        - {afirmacion: Version 4 changes licence, cita: Correo MQ is distributed under the Esparto Business Licence instead of the MIT licence}
+      versiones_afectadas: null
+      version_nueva: "4"
+      fecha_publicacion: "{hoy-15}"
+      fecha_efecto: null
+      cita_fecha_efecto: null
+    redaccion:
+      por_que_afecta: La cola de firmas usa la versión 3.1, que conserva la licencia actual. El cambio afecta a cualquier actualización futura.
+      recomendacion: Fijar la versión 3.x en el despliegue y pedir a Compras el coste de la suscripción antes de planificar la versión 4.
+    jev: {tipo: licencia_o_precio, exige_accion: 0.31, impacto: 0.8}
+  - url: https://revista.example/orion-nano
+    producto: Vega Mini
+    titulo: Orion Nano claims cheaper legal summaries
+    resumen: New model for legal summarisation
+    fecha: "{hoy-3}"
+    texto: |
+      Orion Nano is a new language model aimed at legal summarisation. Its maker claims it costs 60 percent less than
+      Vega Mini on contract summaries with similar quality in its own tests. The model is generally available today
+      through a public API. No independent benchmark has been published yet, and pricing may change after launch.
+    extraccion:
+      titulo: Orion Nano promete resúmenes legales más baratos que Vega Mini
+      que_ha_pasado: Un modelo nuevo para resúmenes legales dice costar un 60 % menos que Vega Mini con una calidad parecida. Los datos son del propio fabricante y no hay comparativas independientes.
+      citas:
+        - {afirmacion: It costs 60 percent less than Vega Mini, cita: Its maker claims it costs 60 percent less than Vega Mini on contract summaries}
+      versiones_afectadas: null
+      version_nueva: null
+      fecha_publicacion: "{hoy-3}"
+      fecha_efecto: null
+      cita_fecha_efecto: null
+    redaccion:
+      por_que_afecta: Hace el mismo trabajo que el modelo del asistente de cláusulas y podría abaratarlo.
+      recomendacion: Probarlo con un conjunto de cláusulas ya resumidas y revisadas antes de plantear un cambio.
+    jev: {tipo: alternativa, retirada: 0.01, exige_accion: 0.03, alternativa: 0.88, madurez: disponible, impacto: 1.6}
+  - url: https://cursos.example/vega-mini-desde-cero
+    producto: Vega Mini
+    titulo: Learn Vega Mini from scratch
+    resumen: Online course
+    fecha: "{hoy-30}"
+    texto: Course page that never gets read because triage discards it first.
+    extraccion: {titulo: "", que_ha_pasado: "Curso", citas: [], versiones_afectadas: null, version_nueva: null, fecha_publicacion: null, fecha_efecto: null, cita_fecha_efecto: null}
+    redaccion: {por_que_afecta: "", recomendacion: ""}
+    jev: {relevante: 0.04}
